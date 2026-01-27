@@ -549,6 +549,24 @@ const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
+// Clear uploads folder on server start/restart/refresh
+function clearUploadsFolder() {
+    if (fs.existsSync(uploadsDir)) {
+        fs.readdirSync(uploadsDir).forEach(file => {
+            const filePath = path.join(uploadsDir, file);
+            try {
+                if (fs.lstatSync(filePath).isDirectory()) {
+                    fs.rmSync(filePath, { recursive: true, force: true });
+                } else {
+                    fs.unlinkSync(filePath);
+                }
+            } catch (err) {
+                console.error(`Error deleting ${filePath}:`, err);
+            }
+        });
+    }
+}
+clearUploadsFolder();
 
 // Ensure hashes directory exists (at root level)
 const hashesDir = path.join(__dirname, 'hashes');
